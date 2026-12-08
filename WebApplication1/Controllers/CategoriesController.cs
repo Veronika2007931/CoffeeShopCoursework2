@@ -1,8 +1,9 @@
+using CoffeeShopApi.Configuration;
 using CoffeeShopApi.DTOs;
 using CoffeeShopApi.Models;
 using CoffeeShopApi.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Microsoft.Extensions.Options;
 
 namespace CoffeeShopApi.Controllers;
 
@@ -12,13 +13,16 @@ public class CategoriesController : ControllerBase
 {
     private readonly ICategoryRepository _categoryRepository;
     private readonly IMenuItemRepository _menuItemRepository;
+    private readonly CoffeeShopSettings _settings;
 
     public CategoriesController(
         ICategoryRepository categoryRepository,
-        IMenuItemRepository menuItemRepository)
+        IMenuItemRepository menuItemRepository,
+        IOptionsSnapshot<CoffeeShopSettings> settings)
     {
         _categoryRepository = categoryRepository;
         _menuItemRepository = menuItemRepository;
+        _settings = settings.Value;
     }
 
     [HttpGet]
@@ -33,7 +37,6 @@ public class CategoriesController : ControllerBase
         });
 
         return Ok(dtos);
-
     }
 
     [HttpGet("{id:int}")]
@@ -62,16 +65,28 @@ public class CategoriesController : ControllerBase
         }
 
         var items = await _menuItemRepository.GetByCategoryIdAsync(id);
-        var dtos = items.Select(m => new MenuItemDto
+        decimal rate = _settings.ExchangeRate > 0 ? _settings.ExchangeRate : 1.0m;
+
+        var dtos = items.Select(m =>
         {
-            Id = m.Id,
-            Name = m.Name,
-            Description = m.Description,
-            Price = m.Price,
-            VolumeMl = m.VolumeMl,
-            CategoryId = m.CategoryId,
-            CategoryName = m.Category?.Name
+            decimal discountedUah = m.Price * (1 - _settings.PriceDiscountPercent / 100m);
+            decimal finalPrice = Math.Round(discountedUah / rate, 2);
+
+            return new MenuItemDto
+            {
+                Id = m.Id,
+                Name = m.Name,
+                Description = m.Description,
+                BasePriceUah = m.Price,
+                FinalPrice = finalPrice,
+                DisplayPrice = $"{finalPrice:0.##} {_settings.Currency}",
+                VolumeMl = m.VolumeMl,
+                IsLargePortion = m.VolumeMl >= _settings.LargePortionThresholdMl,
+                CategoryId = m.CategoryId,
+                CategoryName = m.Category?.Name
+            };
         });
+
         return Ok(dtos);
     }
 
@@ -109,28 +124,28 @@ public class CategoriesController : ControllerBase
         var updated = await _categoryRepository.UpdateAsync(category);
         if (!updated)
         {
-            return NotFound($"Категорію з ID {id} не знайдено");
+            return NotFound($"Категорію з ID {id} не знайдено.");
         }
 
-        return NoContent();
-
-    }
-
-    [HttpDelete]
-    public async Task<IActionResult> DeleteAll()
-    {
-        await _categoryRepository.DeleteAllAsync();
         return NoContent();
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteById(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var deleted = await _categoryRepository.DeleteAsync(id);
         if (!deleted)
         {
             return NotFound($"Категорію з ID {id} не знайдено.");
         }
+
+        return NoContent();
+    }
+
+    [HttpDelete]
+    public async Task<IActionResult> DeleteAll()
+    {
+        await _categoryRepository.DeleteAllAsync();
         return NoContent();
     }
 }
