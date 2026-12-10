@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "X1dy30kvYeM=",
+  "dgSpecHash": "nV8aviRWT9o=",
   "success": true,
-  "projectFilePath": "/Users/veronikanema/Documents/GitHub/Comp_Practicum_1/WebApplication1/WebApplication1.csproj",
+  "projectFilePath": "/Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/WebApplication1.csproj",
   "expectedPackageFiles": [
     "/Users/veronikanema/.nuget/packages/fluentvalidation/11.5.1/fluentvalidation.11.5.1.nupkg.sha512",
     "/Users/veronikanema/.nuget/packages/fluentvalidation.aspnetcore/11.3.0/fluentvalidation.aspnetcore.11.3.0.nupkg.sha512",
@@ -60,7 +60,10 @@
     "/Users/veronikanema/.nuget/packages/system.reflection.metadata/7.0.0/system.reflection.metadata.7.0.0.nupkg.sha512",
     "/Users/veronikanema/.nuget/packages/system.runtime.compilerservices.unsafe/6.0.0/system.runtime.compilerservices.unsafe.6.0.0.nupkg.sha512",
     "/Users/veronikanema/.nuget/packages/system.text.json/9.0.0/system.text.json.9.0.0.nupkg.sha512",
-    "/Users/veronikanema/.nuget/packages/system.threading.channels/7.0.0/system.threading.channels.7.0.0.nupkg.sha512"
+    "/Users/veronikanema/.nuget/packages/system.threading.channels/7.0.0/system.threading.channels.7.0.0.nupkg.sha512",
+    "/Users/veronikanema/.nuget/packages/microsoft.netcore.app.ref/9.0.23/microsoft.netcore.app.ref.9.0.23.nupkg.sha512",
+    "/Users/veronikanema/.nuget/packages/microsoft.aspnetcore.app.ref/9.0.23/microsoft.aspnetcore.app.ref.9.0.23.nupkg.sha512",
+    "/Users/veronikanema/.nuget/packages/microsoft.netcore.app.host.osx-arm64/9.0.23/microsoft.netcore.app.host.osx-arm64.9.0.23.nupkg.sha512"
   ],
   "logs": []
 }

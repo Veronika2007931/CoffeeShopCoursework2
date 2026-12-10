@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeronaCoffee — Меню</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="sticky-bar">
+        <div class="sticky-bar-inner">
+            <a href="index.html" class="home-icon-btn" title="На головну">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>
+                </svg>
+                <span>Головна</span>
+            </a>
+
+            <div class="section-tabs" id="category-tabs">
+                <button type="button" class="tab-btn active" data-filter="all">Усе меню</button>
+                <button type="button" class="tab-btn" data-filter-name="кава">Кава</button>
+                <button type="button" class="tab-btn" data-filter-name="десерти">Десерти</button>
+            </div>
+
+            <div class="sticky-right-links">
+                <a href="menu.html" class="nav-view-link active-link">Меню</a>
+                <a href="cabinet.html" class="nav-view-link">Особистий кабінет</a>
+                <a href="contacts.html" class="nav-view-link">Контакти</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="card">
+            <div class="section-header">
+                <div>
+                    <h2 id="menu-heading">Наше меню</h2>
+                    <p class="muted">Ціни зі знижкою, валюта та мітка великої порції розраховуються сервером</p>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="reload-items-btn">Оновити</button>
+                    <button type="button" class="btn btn-brown-dark btn-sm" id="delete-all-items-btn">Очистити меню</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <select id="filter-category-select">
+                        <option value="all">Усі розділи</option>
+                    </select>
+                </div>
+                <div class="toolbar-group">
+                    <input type="number" id="search-id-input" placeholder="Введіть ID..." min="1">
+                    <button type="button" class="btn btn-secondary btn-sm" id="search-item-btn">Напій за ID</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="search-category-btn">Категорія за ID</button>
+                </div>
+            </div>
+
+            <form id="menu-item-form" class="grid-form">
+                <input type="hidden" id="item-id">
+                <input type="text" id="item-name" placeholder="Назва (напр. Капучино)" required>
+                <input type="text" id="item-description" placeholder="Опис позиції" required>
+                <input type="number" id="item-price" placeholder="Базова ціна (грн)" step="0.01" min="0.01" required>
+                <input type="number" id="item-volume" placeholder="Об'єм (мл)" min="1" required>
+                <select id="item-category-id" required>
+                    <option value="">Оберіть розділ...</option>
+                </select>
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-coffee btn-compact" id="save-item-btn">Додати в меню</button>
+                    <button type="button" class="btn btn-secondary btn-compact hidden" id="cancel-item-edit-btn">Скасувати</button>
+                </div>
+            </form>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Назва</th>
+                            <th>Опис</th>
+                            <th>Об'єм</th>
+                            <th>Базова ціна</th>
+                            <th>До сплати</th>
+                            <th>Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menu-items-tbody">
+                        <tr><td colspan="7" class="center">Завантаження меню...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="js/api.js"></script>
+    <script src="js/menu.js"></script>
+</body>
+</html>

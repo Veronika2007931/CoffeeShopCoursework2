@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeronaCoffee — Контакти та відгуки</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="sticky-bar">
+        <div class="sticky-bar-inner">
+            <a href="index.html" class="home-icon-btn" title="На головну">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>
+                </svg>
+                <span>Головна</span>
+            </a>
+
+            <div class="sticky-right-links">
+                <a href="menu.html" class="nav-view-link">Меню</a>
+                <a href="cabinet.html" class="nav-view-link">Особистий кабінет</a>
+                <a href="contacts.html" class="nav-view-link active-link">Контакти</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="card contacts-grid">
+            <div>
+                <h3>Контакти VeronaCoffee</h3>
+                <p><strong>Адреса:</strong> м. Київ, вул. Політехнічна, 14</p>
+                <p><strong>Години роботи:</strong> Щодня з 08:00 до 21:00</p>
+                <p><strong>Телефон:</strong> +38 (067) 555-01-99</p>
+                <div style="margin-top: 18px;">
+                    <button type="button" class="btn btn-coffee btn-compact" id="open-review-btn">Залишити відгук</button>
+                </div>
+            </div>
+            <div>
+                <h3>Відгуки наших гостей</h3>
+                <ul id="reviews-list" class="reviews-list">
+                    <li><strong>Анна:</strong> Неймовірний раф і ніжний чізкейк, обожнюю цю кав'ярню!</li>
+                    <li><strong>Максим:</strong> Затишна атмосфера та дуже швидке обслуговування.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <div id="review-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Залишити відгук про VeronaCoffee</h3>
+            <input type="text" id="review-author" class="full-input" placeholder="Ваше ім'я">
+            <textarea id="review-text" class="full-input" rows="3" placeholder="Поділіться враженнями про каву чи десерти..."></textarea>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-coffee btn-compact" id="submit-review-btn">Надіслати</button>
+                <button type="button" class="btn btn-secondary btn-compact" data-close-modal="review-modal">Закрити</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/contacts.js"></script>
+</body>
+</html>
