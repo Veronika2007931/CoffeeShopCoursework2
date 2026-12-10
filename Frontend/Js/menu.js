@@ -9,7 +9,7 @@ async function loadCategoriesForSelects() {
         itemSelect.innerHTML = '<option value="">Оберіть розділ...</option>' +
             allCategories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
 
-        filterSelect.innerHTML = '<option value="all">Усі розділи (GET /api/MenuItems)</option>' +
+        filterSelect.innerHTML = '<option value="all">Усі розділи' +
             allCategories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
     } catch (err) {
         showToast(`Не вдалося завантажити розділи: ${err.message}`, true);
@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             document.getElementById('filter-category-select').value = foundCategory.id;
-            await loadMenuItems(foundCategory.id, `Розділ: ${foundCategory.name}`);
+            await loadMenuItems(foundCategory.id, `${foundCategory.name}`);
         });
     });
 
