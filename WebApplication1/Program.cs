@@ -47,7 +47,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// Підключення клієнтської частини із сусідньої папки frontend
+
 var frontendPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "frontend"));
 var fileProvider = new PhysicalFileProvider(frontendPath);
 

@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
     initModals();
 
-    // Завантажуємо меню у випадаючий список для швидкої оплати
+   
     try {
         const items = await apiRequest(API_MENU_ITEMS);
         const select = document.getElementById('payment-item-select');
@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         showToast(`Помилка завантаження меню: ${err.message}`, true);
     }
 
-    // Оплата
     document.getElementById('open-payment-btn')?.addEventListener('click', () => {
         document.getElementById('payment-modal')?.classList.remove('hidden');
     });
@@ -26,7 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         showToast(`Оплату за «${selectedText}» успішно прийнято! Дякуємо, що обираєте VeronaCoffee.`);
     });
 
-    // Відгук
+   
     document.getElementById('open-review-btn')?.addEventListener('click', () => {
         document.getElementById('review-modal')?.classList.remove('hidden');
     });

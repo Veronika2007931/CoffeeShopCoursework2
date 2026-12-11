@@ -24,13 +24,13 @@ body {
     line-height: 1.5;
 }
 
-/* Блокуємо прокручування, коли відкрита вступна сторінка */
+
 body.home-mode {
     height: 100vh;
     overflow: hidden;
 }
 
-/* ===== Вступна сторінка (Hero) ===== */
+
 .hero {
     position: relative;
     height: 100vh;
@@ -114,7 +114,7 @@ body.home-mode {
     gap: 16px;
 }
 
-/* ===== Верхня лінія навігації на сторінках ===== */
+
 .sticky-bar {
     position: sticky;
     top: 0;
@@ -206,7 +206,7 @@ body.home-mode {
     text-underline-offset: 5px;
 }
 
-/* ===== Кнопки ===== */
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -261,7 +261,7 @@ body.home-mode {
     background-color: var(--latte);
 }
 
-/* Компактні кнопки для форми додавання / редагування */
+
 .btn-compact {
     padding: 8px 16px;
     font-size: 0.85rem;
@@ -274,7 +274,7 @@ body.home-mode {
     border-radius: 6px;
 }
 
-/* ===== Контейнер та картки ===== */
+
 .container {
     max-width: 1180px;
     margin: 28px auto;
@@ -315,7 +315,7 @@ body.home-mode {
     flex-wrap: wrap;
 }
 
-/* ===== Панель пошуку та форми ===== */
+
 .toolbar {
     display: flex;
     justify-content: space-between;
@@ -369,7 +369,7 @@ input:focus, select:focus, textarea:focus {
     align-items: center;
 }
 
-/* ===== Таблиці ===== */
+
 .table-wrapper {
     overflow-x: auto;
 }
@@ -401,7 +401,6 @@ tbody tr:hover {
     color: var(--text-muted);
 }
 
-/* Велика порція — простим жирним темно-коричневим шрифтом без фону */
 .large-portion-text {
     display: block;
     font-weight: 700;
@@ -410,14 +409,12 @@ tbody tr:hover {
     margin-top: 2px;
 }
 
-/* Обгортка кнопок дій всередині <td>, щоб лінія під таблицею не рвалася */
 .actions-wrap {
     display: flex;
     gap: 6px;
     align-items: center;
 }
 
-/* ===== Контакти та відгуки з прокручуванням ===== */
 .contacts-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -452,7 +449,7 @@ tbody tr:hover {
     border-left: 4px solid var(--caramel);
 }
 
-/* ===== Модальні вікна та сповіщення ===== */
+
 .modal {
     position: fixed;
     inset: 0;

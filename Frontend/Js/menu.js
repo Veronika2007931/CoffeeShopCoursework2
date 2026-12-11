@@ -9,7 +9,7 @@ async function loadCategoriesForSelects() {
         itemSelect.innerHTML = '<option value="">Оберіть розділ...</option>' +
             allCategories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
 
-        filterSelect.innerHTML = '<option value="all">Усі розділи' +
+        filterSelect.innerHTML = '<option value="all">Усі розділи</option>' +
             allCategories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
     } catch (err) {
         showToast(`Не вдалося завантажити розділи: ${err.message}`, true);
@@ -24,6 +24,10 @@ async function loadMenuItems(categoryId = 'all', customHeading = 'Наше ме�
 
         const items = await apiRequest(url);
         document.getElementById('menu-heading').textContent = customHeading;
+        const subtitle = document.querySelector('#menu-heading + .muted');
+        if (subtitle) {
+            subtitle.textContent = 'Ціни зі знижкою, валюта та мітка великої порції розраховуються сервером';
+        }
         renderMenuItemsTable(items);
     } catch (err) {
         showToast(`Помилка завантаження меню: ${err.message}`, true);
@@ -96,7 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadCategoriesForSelects();
     await loadMenuItems();
 
-    // Збереження (POST / PUT)
+ 
     document.getElementById('menu-item-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('item-id').value;
@@ -141,7 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // Вкладки «Усе меню / Кава / Десерти»
+    
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -166,7 +170,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
-    // Фільтр за випадаючим списком
+    
     document.getElementById('filter-category-select').addEventListener('change', async (e) => {
         const val = e.target.value;
         if (val === 'all') {
@@ -177,19 +181,51 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // Пошук за ID
+  
+
+    document.getElementById('search-item-btn').addEventListener('click', async () => {
+        const inputEl = document.getElementById('search-id-input');
+        const id = inputEl ? inputEl.value.trim() : '';
+        console.log('Пошук напою за ID:', id);
+
+        if (!id) {
+            showToast('Введіть ID напою для пошуку.', true);
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_MENU_ITEMS}/${id}`);
+            if (!response.ok) {
+                throw new Error(await handleApiError(response));
+            }
+            const item = await response.json();
+            console.log('Отримано з сервера:', item);
+
+            document.getElementById('menu-heading').textContent = `Результат пошуку: Позиція #${item.id}`;
+            const subtitle = document.querySelector('#menu-heading + .muted');
+            if (subtitle) {
+                subtitle.textContent = `Розділ: ${item.categoryName || 'Без розділу'}`;
+            }
+
+            document.getElementById('filter-category-select').value = 'all';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            renderMenuItemsTable([item]);
+            showToast(`Знайдено позицію #${item.id}: ${item.name}`);
+        } catch (err) {
+            console.error('Помилка пошуку напою:', err);
+            showToast(err.message, true);
+        }
+    });
+
+
     document.getElementById('search-category-btn')?.addEventListener('click', async () => {
-        const id = document.getElementById('search-id-input').value;
+        const id = document.getElementById('search-id-input').value.trim();
         if (!id) return showToast('Введіть ID розділу для пошуку.', true);
 
         try {
-            // 1. Отримуємо інформацію про саму категорію (GET /api/Categories/{id})
             const cat = await apiRequest(`${API_CATEGORIES}/${id}`);
-
-            // 2. Отримуємо всі позиції цієї категорії (GET /api/Categories/{id}/items)
             const items = await apiRequest(`${API_CATEGORIES}/${id}/items`);
 
-            // 3. Оновлюємо заголовок, підзаголовок, селект і таблицю на сторінці
             document.getElementById('menu-heading').textContent = `Розділ #${cat.id}: ${cat.name}`;
             const subtitle = document.querySelector('#menu-heading + .muted');
             if (subtitle) subtitle.textContent = cat.description;
