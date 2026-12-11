@@ -36,7 +36,7 @@ public class MenuItemRepository : IMenuItemRepository
         }
 
         _logger.LogInformation("[MenuItemRepository] Cache MISS — завантаження позицій меню із БД SQLite.");
-        var items = await _context.MenuItem
+        var items = await _context.MenuItems
             .Include(m => m.Category)
             .AsNoTracking()
             .ToListAsync();
@@ -57,7 +57,7 @@ public class MenuItemRepository : IMenuItemRepository
         }
 
         _logger.LogInformation("[MenuItemRepository] Cache MISS — пошук позиції ID={Id} у БД.", id);
-        var item = await _context.MenuItem
+        var item = await _context.MenuItems
             .Include(m => m.Category)
             .AsNoTracking()
             .FirstOrDefaultAsync(m => m.Id == id);
@@ -77,7 +77,7 @@ public class MenuItemRepository : IMenuItemRepository
     public async Task<IEnumerable<MenuItem>> GetByCategoryIdAsync(int categoryId)
     {
         _logger.LogInformation("[MenuItemRepository] Виклик GetByCategoryIdAsync({CategoryId})", categoryId);
-        return await _context.MenuItem
+        return await _context.MenuItems
             .Include(m => m.Category)
             .Where(m => m.CategoryId == categoryId)
             .AsNoTracking()
@@ -87,7 +87,7 @@ public class MenuItemRepository : IMenuItemRepository
     public async Task<MenuItem> AddAsync(MenuItem menuItem)
     {
         _logger.LogInformation("[MenuItemRepository] Додавання нової позиції '{Name}' (Ціна: {Price} грн).", menuItem.Name, menuItem.Price);
-        _context.MenuItem.Add(menuItem);
+        _context.MenuItems.Add(menuItem);
         await _context.SaveChangesAsync();
 
         await _context.Entry(menuItem).Reference(m => m.Category).LoadAsync();
@@ -98,7 +98,7 @@ public class MenuItemRepository : IMenuItemRepository
     public async Task<bool> UpdateAsync(MenuItem menuItem)
     {
         _logger.LogInformation("[MenuItemRepository] Оновлення позиції меню ID={Id}.", menuItem.Id);
-        var existing = await _context.MenuItem.FindAsync(menuItem.Id);
+        var existing = await _context.MenuItems.FindAsync(menuItem.Id);
         if (existing is null)
         {
             _logger.LogWarning("[MenuItemRepository] Не вдалося оновити: позицію ID={Id} не знайдено.", menuItem.Id);
@@ -119,14 +119,14 @@ public class MenuItemRepository : IMenuItemRepository
     public async Task<bool> DeleteAsync(int id)
     {
         _logger.LogInformation("[MenuItemRepository] Видалення позиції меню ID={Id}.", id);
-        var item = await _context.MenuItem.FindAsync(id);
+        var item = await _context.MenuItems.FindAsync(id);
         if (item is null)
         {
             _logger.LogWarning("[MenuItemRepository] Не вдалося видалити: позицію ID={Id} не знайдено.", id);
             return false;
         }
 
-        _context.MenuItem.Remove(item);
+        _context.MenuItems.Remove(item);
         await _context.SaveChangesAsync();
         InvalidateCache(id);
         return true;
@@ -135,7 +135,7 @@ public class MenuItemRepository : IMenuItemRepository
     public async Task DeleteAllAsync()
     {
         _logger.LogWarning("[MenuItemRepository] Виконання масового видалення всіх позицій меню.");
-        await _context.MenuItem.ExecuteDeleteAsync();
+        await _context.MenuItems.ExecuteDeleteAsync();
         InvalidateCache();
     }
 

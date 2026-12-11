@@ -1,0 +1,43 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeronaCoffee — Головна</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap"
+    rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/style.css" />
+</head>
+
+<body class="home-mode">
+    <section class="hero">
+        <div class="hero-overlay"></div>
+
+        <header class="hero-navbar">
+            <nav class="hero-nav-links">
+                <a asp-controller="MenuItems" asp-action="Index">Меню</a>
+                <a asp-controller="Categories" asp-action="Index">Категорії</a>
+                <a asp-controller="Orders" asp-action="Index">Замовлення</a>
+            </nav>
+        </header>
+
+        <div class="hero-content">
+            <p class="hero-subtitle">Мистецтво свіжообсмаженої кави та ніжних десертів</p>
+            <h1 class="hero-title">VeronaCoffee</h1>
+            <div class="hero-buttons">
+                <a asp-controller="MenuItems" asp-action="Index" class="btn btn-coffee">Меню</a>
+                <a asp-controller="Orders" asp-action="Create" class="btn btn-glass">Замовити</a>
+                <a asp-controller="Categories" asp-action="Index" class="btn btn-glass">Категорії</a>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

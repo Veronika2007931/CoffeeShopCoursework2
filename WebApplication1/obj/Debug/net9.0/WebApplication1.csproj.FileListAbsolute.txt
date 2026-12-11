@@ -301,3 +301,7 @@
 /Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/obj/Debug/net9.0/WebApplication1.pdb
 /Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/obj/Debug/net9.0/WebApplication1.genruntimeconfig.cache
 /Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/obj/Debug/net9.0/ref/WebApplication1.dll
+/Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/bin/Debug/net9.0/WebApplication1.staticwebassets.runtime.json
+/Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/obj/Debug/net9.0/WebApplication1.RazorAssemblyInfo.cache
+/Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/obj/Debug/net9.0/WebApplication1.RazorAssemblyInfo.cs
+/Users/veronikanema/Documents/GitHub/CoffeeShopCoursework2/WebApplication1/obj/Debug/net9.0/compressed/rh99lnumg4-{0}-rvvt0boxwb-rvvt0boxwb.gz

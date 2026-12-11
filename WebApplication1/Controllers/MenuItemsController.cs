@@ -2,62 +2,76 @@ using CoffeeShopApi.Configuration;
 using CoffeeShopApi.DTOs;
 using CoffeeShopApi.Models;
 using CoffeeShopApi.Repositories;
+using CoffeeShopApi.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Options;
 
 namespace CoffeeShopApi.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class MenuItemsController : ControllerBase
+public class MenuItemsController : Controller
 {
     private readonly IMenuItemRepository _menuItemRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IPricingService _pricingService;
+    private readonly IOrderService _orderService;
     private readonly CoffeeShopSettings _settings;
     private readonly ILogger<MenuItemsController> _logger;
 
     public MenuItemsController(
         IMenuItemRepository menuItemRepository,
         ICategoryRepository categoryRepository,
+        IPricingService pricingService,
+        IOrderService orderService,
         IOptionsSnapshot<CoffeeShopSettings> settings,
         ILogger<MenuItemsController> logger)
     {
         _menuItemRepository = menuItemRepository;
         _categoryRepository = categoryRepository;
+        _pricingService = pricingService;
+        _orderService = orderService;
         _settings = settings.Value;
         _logger = logger;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MenuItemDto>>> GetAll()
+    public async Task<IActionResult> Index(int? categoryId)
     {
         _logger.LogInformation(
-            "[MenuItemsController] GET /api/MenuItems (Знижка: {Discount}%, Валюта: {Currency}, Поріг великої порції: {Threshold} мл)",
+            "[MenuItemsController] GET /MenuItems (Знижка: {Discount}%, Валюта: {Currency}, Поріг: {Threshold} мл)",
             _settings.PriceDiscountPercent, _settings.Currency, _settings.LargePortionThresholdMl);
 
-        var items = await _menuItemRepository.GetAllAsync();
-        var dtos = items.Select(MapToDto);
-        return Ok(dtos);
+        var items = categoryId.HasValue
+            ? await _menuItemRepository.GetByCategoryIdAsync(categoryId.Value)
+            : await _menuItemRepository.GetAllAsync();
+
+        var dtos = items.Select(MapToDto).ToList();
+        ViewBag.Categories = await _categoryRepository.GetAllAsync();
+        ViewBag.SelectedCategoryId = categoryId;
+
+        return View(dtos);
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<MenuItemDto>> GetById(int id)
+    [HttpGet]
+    public async Task<IActionResult> Create()
     {
-        var item = await _menuItemRepository.GetByIdAsync(id);
-        if (item is null)
-        {
-            return NotFound($"Позицію меню з ID {id} не знайдено.");
-        }
-
-        return Ok(MapToDto(item));
+        ViewBag.Categories = await GetCategoriesSelectListAsync();
+        return View(new CreateUpdateMenuItemDto());
     }
 
     [HttpPost]
-    public async Task<ActionResult<MenuItemDto>> Create([FromBody] CreateUpdateMenuItemDto dto)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(CreateUpdateMenuItemDto dto)
     {
         if (!await _categoryRepository.ExistsAsync(dto.CategoryId))
         {
-            return BadRequest($"Категорії з ID {dto.CategoryId} не існує.");
+            ModelState.AddModelError(nameof(dto.CategoryId), $"Категорії з ID {dto.CategoryId} не існує.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Categories = await GetCategoriesSelectListAsync();
+            return View(dto);
         }
 
         var menuItem = new MenuItem
@@ -69,18 +83,49 @@ public class MenuItemsController : ControllerBase
             CategoryId = dto.CategoryId
         };
 
-        var created = await _menuItemRepository.AddAsync(menuItem);
-        var resultDto = MapToDto(created);
-
-        return CreatedAtAction(nameof(GetById), new { id = resultDto.Id }, resultDto);
+        await _menuItemRepository.AddAsync(menuItem);
+        TempData["SuccessMessage"] = $"Позицію «{menuItem.Name}» додано до меню.";
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, [FromBody] CreateUpdateMenuItemDto dto)
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var item = await _menuItemRepository.GetByIdAsync(id);
+        if (item is null)
+        {
+            TempData["ErrorMessage"] = $"Позицію меню з ID {id} не знайдено.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var dto = new CreateUpdateMenuItemDto
+        {
+            Name = item.Name,
+            Description = item.Description,
+            Price = item.Price,
+            VolumeMl = item.VolumeMl,
+            CategoryId = item.CategoryId
+        };
+
+        ViewBag.ItemId = id;
+        ViewBag.Categories = await GetCategoriesSelectListAsync();
+        return View(dto);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, CreateUpdateMenuItemDto dto)
     {
         if (!await _categoryRepository.ExistsAsync(dto.CategoryId))
         {
-            return BadRequest($"Категорії з ID {dto.CategoryId} не існує.");
+            ModelState.AddModelError(nameof(dto.CategoryId), $"Категорії з ID {dto.CategoryId} не існує.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.ItemId = id;
+            ViewBag.Categories = await GetCategoriesSelectListAsync();
+            return View(dto);
         }
 
         var menuItem = new MenuItem
@@ -96,39 +141,51 @@ public class MenuItemsController : ControllerBase
         var updated = await _menuItemRepository.UpdateAsync(menuItem);
         if (!updated)
         {
-            return NotFound($"Позицію меню з ID {id} не знайдено.");
+            TempData["ErrorMessage"] = $"Позицію меню з ID {id} не знайдено.";
+            return RedirectToAction(nameof(Index));
         }
 
-        return NoContent();
+        TempData["SuccessMessage"] = $"Позицію «{menuItem.Name}» оновлено.";
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpDelete("{id:int}")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
+        if (!await _orderService.CanDeleteMenuItemAsync(id))
+        {
+            TempData["ErrorMessage"] = "Неможливо видалити позицію, оскільки за нею вже оформлено замовлення.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var deleted = await _menuItemRepository.DeleteAsync(id);
         if (!deleted)
         {
-            return NotFound($"Позицію меню з ID {id} не знайдено.");
+            TempData["ErrorMessage"] = $"Позицію меню з ID {id} не знайдено.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = "Позицію меню видалено.";
         }
 
-        return NoContent();
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpDelete]
-    public async Task<IActionResult> DeleteAll()
+    private async Task<List<SelectListItem>> GetCategoriesSelectListAsync()
     {
-        await _menuItemRepository.DeleteAllAsync();
-        return NoContent();
+        var categories = await _categoryRepository.GetAllAsync();
+        return categories.Select(c => new SelectListItem
+        {
+            Value = c.Id.ToString(),
+            Text = c.Name
+        }).ToList();
     }
 
     private MenuItemDto MapToDto(MenuItem item)
     {
-
-        decimal discountedUah = item.Price * (1 - _settings.PriceDiscountPercent / 100m);
-
-
-        decimal rate = _settings.ExchangeRate > 0 ? _settings.ExchangeRate : 1.0m;
-        decimal finalPrice = Math.Round(discountedUah / rate, 2);
+        decimal finalPrice = _pricingService.CalculateUnitPrice(item.Price, _settings);
+        bool isLarge = _pricingService.IsLargePortion(item.VolumeMl, _settings);
 
         return new MenuItemDto
         {
@@ -139,7 +196,7 @@ public class MenuItemsController : ControllerBase
             FinalPrice = finalPrice,
             DisplayPrice = $"{finalPrice:0.##} {_settings.Currency}",
             VolumeMl = item.VolumeMl,
-            IsLargePortion = item.VolumeMl >= _settings.LargePortionThresholdMl,
+            IsLargePortion = isLarge,
             CategoryId = item.CategoryId,
             CategoryName = item.Category?.Name
         };

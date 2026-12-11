@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — VeronaCoffee</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap"
+    rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/style.css" />
+</head>
+
+<body>
+    <nav class="sticky-bar">
+        <div class="sticky-bar-inner">
+            <a asp-controller="Home" asp-action="Index" class="home-icon-btn" title="На головну"
+               aria-label="На головну">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />
+                </svg>
+            </a>
+            <div class="sticky-right-links">
+                <a asp-controller="MenuItems" asp-action="Index" class="nav-view-link">Меню</a>
+                <a asp-controller="Categories" asp-action="Index" class="nav-view-link">Категорії</a>
+                <a asp-controller="Orders" asp-action="Index" class="nav-view-link">Замовлення</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        @if (TempData["ErrorMessage"] is string errorMsg)
+        {
+            <div class="alert alert-error" id="error-alert" role="alert">@errorMsg</div>
+        }
+        @if (TempData["SuccessMessage"] is string successMsg)
+        {
+            <div class="alert alert-success" id="success-alert" role="status">@successMsg</div>
+        }
+
+        @RenderBody()
+    </main>
+</body>
+
+</html>

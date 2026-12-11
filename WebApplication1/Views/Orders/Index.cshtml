@@ -1,0 +1,70 @@
+@model IEnumerable<OrderListItemViewModel>
+@{
+    ViewData["Title"] = "Замовлення";
+}
+
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Замовлення</h2>
+            <p class="muted">Перегляд, зміна статусу та видалення замовлень</p>
+        </div>
+        <div class="header-actions">
+            <a asp-action="Create" class="btn btn-coffee btn-sm" id="create-order-btn">+ Нове замовлення</a>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Позиція</th>
+                    <th>Категорія</th>
+                    <th>Кількість</th>
+                    <th>Сума</th>
+                    <th>Статус</th>
+                    <th>Змінити статус</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="center">Замовлень поки немає.</td></tr>
+                }
+                else
+                {
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>@order.Id</td>
+                            <td><strong>@order.MenuItemName</strong></td>
+                            <td>@order.CategoryName</td>
+                            <td>@order.Quantity</td>
+                            <td><strong>@order.DisplayTotalPrice</strong></td>
+                            <td><span class="order-status">@order.Status</span></td>
+                            <td>
+                                <form asp-action="ChangeStatus" method="post" class="actions-wrap">
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <select name="newStatus">
+                                        @foreach (OrderStatus status in Enum.GetValues<OrderStatus>())
+                                        {
+                                            <option value="@status" selected="@(order.Status == status)">@status</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-secondary btn-sm">Оновити</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form asp-action="Delete" asp-route-id="@order.Id" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-brown-dark btn-sm">Видалити</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

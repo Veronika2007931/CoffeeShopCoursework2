@@ -1,0 +1,81 @@
+@model IEnumerable<MenuItemDto>
+@{
+    ViewData["Title"] = "Меню";
+    var categories = ViewBag.Categories as IEnumerable<Category> ?? Enumerable.Empty<Category>();
+    int? selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+}
+
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Наше меню</h2>
+            <p class="muted">Ціни зі знижкою, валюта та мітка великої порції розраховуються сервером</p>
+        </div>
+        <div class="header-actions">
+            <a asp-action="Create" class="btn btn-coffee btn-sm" id="add-menu-item-btn">+ Додати позицію</a>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="section-tabs">
+            <a asp-action="Index" class="tab-btn @(selectedCategoryId == null ? "active" : "")">Усе меню</a>
+            @foreach (var cat in categories)
+            {
+                <a asp-action="Index" asp-route-categoryId="@cat.Id"
+                   class="tab-btn @(selectedCategoryId == cat.Id ? "active" : "")">@cat.Name</a>
+            }
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Опис</th>
+                    <th>Об'єм</th>
+                    <th>Ціна</th>
+                    <th>До сплати</th>
+                    <th class="th-actions">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="center">У цьому розділі поки немає позицій.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td><strong>@item.Name</strong></td>
+                            <td>@item.Description</td>
+                            <td>
+                                @item.VolumeMl мл
+                                @if (item.IsLargePortion)
+                                {
+                                    <span class="large-portion-text">Велика порція</span>
+                                }
+                            </td>
+                            <td>@item.BasePriceUah UAH</td>
+                            <td><strong>@item.DisplayPrice</strong></td>
+                            <td class="td-actions">
+                                <div class="actions-wrap">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-secondary btn-sm">Змінити</a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-brown-dark btn-sm">Видалити</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

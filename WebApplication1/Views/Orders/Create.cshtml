@@ -1,0 +1,31 @@
+@model OrderCreateViewModel
+@{
+    ViewData["Title"] = "Нове замовлення";
+}
+
+<section class="card">
+    <div class="section-header">
+        <h2>Оформити замовлення</h2>
+    </div>
+
+    <form asp-action="Create" method="post" class="grid-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div>
+            <select asp-for="MenuItemId" asp-items="Model.AvailableMenuItems" class="full-input">
+                <option value="">Оберіть позицію меню...</option>
+            </select>
+            <span asp-validation-for="MenuItemId" class="field-validation-error"></span>
+        </div>
+
+        <div>
+            <input asp-for="Quantity" type="number" placeholder="Кількість порцій (1–20)" class="full-input" />
+            <span asp-validation-for="Quantity" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-buttons">
+            <button type="submit" class="btn btn-coffee btn-compact" id="submit-order-btn">Створити замовлення</button>
+            <a asp-action="Index" class="btn btn-secondary btn-compact">Скасувати</a>
+        </div>
+    </form>
+</section>

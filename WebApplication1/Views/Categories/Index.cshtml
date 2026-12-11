@@ -1,0 +1,54 @@
+@model IEnumerable<CategoryDto>
+@{
+    ViewData["Title"] = "Категорії";
+}
+
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Розділи меню (Категорії)</h2>
+            <p class="muted">Створення, редагування та видалення категорій меню</p>
+        </div>
+        <div class="header-actions">
+            <a asp-action="Create" class="btn btn-coffee btn-sm" id="add-category-btn">+ Додати категорію</a>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Опис</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="4" class="center">Категорій поки немає.</td></tr>
+                }
+                else
+                {
+                    @foreach (var cat in Model)
+                    {
+                        <tr>
+                            <td>@cat.Id</td>
+                            <td><strong>@cat.Name</strong></td>
+                            <td>@cat.Description</td>
+                            <td>
+                                <div class="actions-wrap">
+                                    <a asp-action="Edit" asp-route-id="@cat.Id" class="btn btn-secondary btn-sm">Змінити</a>
+                                    <form asp-action="Delete" asp-route-id="@cat.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-brown-dark btn-sm">Видалити</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

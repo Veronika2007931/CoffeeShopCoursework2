@@ -1,0 +1,29 @@
+@model CreateUpdateCategoryDto
+@{
+    ViewData["Title"] = "Нова категорія";
+}
+
+<section class="card">
+    <div class="section-header">
+        <h2>Створити категорію</h2>
+    </div>
+
+    <form asp-action="Create" method="post" class="grid-form category-grid">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div>
+            <input asp-for="Name" placeholder="Назва розділу (напр. Кава)" class="full-input" />
+            <span asp-validation-for="Name" class="field-validation-error"></span>
+        </div>
+
+        <div>
+            <input asp-for="Description" placeholder="Опис розділу" class="full-input" />
+            <span asp-validation-for="Description" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-buttons">
+            <button type="submit" class="btn btn-coffee btn-compact" id="save-category-btn">Зберегти</button>
+            <a asp-action="Index" class="btn btn-secondary btn-compact">Скасувати</a>
+        </div>
+    </form>
+</section>
